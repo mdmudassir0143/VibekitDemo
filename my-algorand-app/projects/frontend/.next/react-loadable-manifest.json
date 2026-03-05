@@ -1,0 +1,72 @@
+{
+  "../node_modules/@perawallet/connect/dist/index-3449716b.js -> ./App-a422543c.js": {
+    "id": "../node_modules/@perawallet/connect/dist/index-3449716b.js -> ./App-a422543c.js",
+    "files": [
+      "static/chunks/_app-pages-browser_node_modules_perawallet_connect_dist_App-a422543c_js.js"
+    ]
+  },
+  "../node_modules/@txnlab/use-wallet/dist/index.js -> @agoralabs-sh/avm-web-provider": {
+    "id": "../node_modules/@txnlab/use-wallet/dist/index.js -> @agoralabs-sh/avm-web-provider",
+    "files": [
+      "static/chunks/_a964.js"
+    ]
+  },
+  "../node_modules/@txnlab/use-wallet/dist/index.js -> @blockshake/defly-connect": {
+    "id": "../node_modules/@txnlab/use-wallet/dist/index.js -> @blockshake/defly-connect",
+    "files": [
+      "static/chunks/_5d9e.js"
+    ]
+  },
+  "../node_modules/@txnlab/use-wallet/dist/index.js -> @perawallet/connect": {
+    "id": "../node_modules/@txnlab/use-wallet/dist/index.js -> @perawallet/connect",
+    "files": [
+      "static/chunks/_app-pages-browser_node_modules_perawallet_connect_dist_index_js.js"
+    ]
+  },
+  "../node_modules/@txnlab/use-wallet/dist/index.js -> @walletconnect/modal": {
+    "id": "../node_modules/@txnlab/use-wallet/dist/index.js -> @walletconnect/modal",
+    "files": [
+      "static/chunks/_dc05.js"
+    ]
+  },
+  "../node_modules/@txnlab/use-wallet/dist/index.js -> @walletconnect/sign-client": {
+    "id": "../node_modules/@txnlab/use-wallet/dist/index.js -> @walletconnect/sign-client",
+    "files": [
+      "static/chunks/_5bb8.js"
+    ]
+  },
+  "../node_modules/@txnlab/use-wallet/dist/index.js -> @web3auth/base": {
+    "id": "../node_modules/@txnlab/use-wallet/dist/index.js -> @web3auth/base",
+    "files": [
+      "static/chunks/_6d5e.js"
+    ]
+  },
+  "../node_modules/@txnlab/use-wallet/dist/index.js -> @web3auth/base-provider": {
+    "id": "../node_modules/@txnlab/use-wallet/dist/index.js -> @web3auth/base-provider",
+    "files": [
+      "static/chunks/_14da.js"
+    ]
+  },
+  "../node_modules/@txnlab/use-wallet/dist/index.js -> @web3auth/modal": {
+    "id": "../node_modules/@txnlab/use-wallet/dist/index.js -> @web3auth/modal",
+    "files": [
+      "static/chunks/_eb83.js"
+    ]
+  },
+  "../node_modules/@txnlab/use-wallet/dist/index.js -> @web3auth/single-factor-auth": {
+    "id": "../node_modules/@txnlab/use-wallet/dist/index.js -> @web3auth/single-factor-auth",
+    "files": [
+      "static/chunks/_40a4.js"
+    ]
+  },
+  "../node_modules/@txnlab/use-wallet/dist/index.js -> algosdk": {
+    "id": "../node_modules/@txnlab/use-wallet/dist/index.js -> algosdk",
+    "files": []
+  },
+  "../node_modules/@txnlab/use-wallet/dist/index.js -> lute-connect": {
+    "id": "../node_modules/@txnlab/use-wallet/dist/index.js -> lute-connect",
+    "files": [
+      "static/chunks/_5d24.js"
+    ]
+  }
+}

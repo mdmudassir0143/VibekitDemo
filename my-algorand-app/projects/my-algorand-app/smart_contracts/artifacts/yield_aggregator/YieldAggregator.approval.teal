@@ -1,0 +1,798 @@
+#pragma version 11
+#pragma typetrack false
+
+// @algorandfoundation/algorand-typescript/arc4/index.d.ts::Contract.approvalProgram() -> uint64:
+main:
+    intcblock 0 1 8 1000000
+    bytecblock "stakes" "totalStaked" "rewardPerShare" "totalRewards" 0x151f7c75 "minStake" "admin"
+    txn ApplicationID
+    bnz main_after_if_else@2
+    // smart_contracts/yield_aggregator/contract.algo.ts:27
+    // totalStaked = GlobalState<uint64>({ initialValue: Uint64(0) })
+    bytec_1 // "totalStaked"
+    intc_0 // 0
+    app_global_put
+    // smart_contracts/yield_aggregator/contract.algo.ts:28
+    // rewardPerShare = GlobalState<uint64>({ initialValue: Uint64(0) })
+    bytec_2 // "rewardPerShare"
+    intc_0 // 0
+    app_global_put
+    // smart_contracts/yield_aggregator/contract.algo.ts:29
+    // totalRewards = GlobalState<uint64>({ initialValue: Uint64(0) })
+    bytec_3 // "totalRewards"
+    intc_0 // 0
+    app_global_put
+    // smart_contracts/yield_aggregator/contract.algo.ts:31
+    // minStake = GlobalState<uint64>({ initialValue: Uint64(1_000_000) })
+    bytec 5 // "minStake"
+    intc_3 // 1000000
+    app_global_put
+    // smart_contracts/yield_aggregator/contract.algo.ts:30
+    // admin = GlobalState<bytes>()
+    bytec 6 // "admin"
+    // smart_contracts/yield_aggregator/contract.algo.ts:37
+    // this.admin.value = Txn.sender.bytes
+    txn Sender
+    app_global_put
+
+main_after_if_else@2:
+    // smart_contracts/yield_aggregator/contract.algo.ts:25-26
+    // @contract({ stateTotals: { globalUints: 4, globalBytes: 1 } })
+    // export class YieldAggregator extends Contract {
+    txn NumAppArgs
+    bz main___algots__.defaultCreate@16
+    txn OnCompletion
+    !
+    assert // OnCompletion must be NoOp
+    txn ApplicationID
+    assert
+    pushbytess 0x3625e4eb 0x21f1ddff 0xa5ae6bd1 0xf46bb3f7 0x299a3040 0x06dfc233 0x5e983915 // method "deposit(pay)void", method "withdraw(uint64)void", method "claimRewards()void", method "addRewards(pay)void", method "getStakeInfo(address)(uint64,uint64)", method "getPendingRewards(address)uint64", method "getPoolInfo()(uint64,uint64,uint64)"
+    txna ApplicationArgs 0
+    match deposit withdraw claimRewards addRewards getStakeInfo getPendingRewards getPoolInfo
+    err
+
+main___algots__.defaultCreate@16:
+    // smart_contracts/yield_aggregator/contract.algo.ts:25-26
+    // @contract({ stateTotals: { globalUints: 4, globalBytes: 1 } })
+    // export class YieldAggregator extends Contract {
+    txn OnCompletion
+    !
+    txn ApplicationID
+    !
+    &&
+    assert // OnCompletion must be NoOp && can only call when creating
+    intc_1 // 1
+    return
+
+
+// smart_contracts/yield_aggregator/contract.algo.ts::YieldAggregator.deposit[routing]() -> void:
+deposit:
+    pushbytes ""
+    dup
+    // smart_contracts/yield_aggregator/contract.algo.ts:59
+    // public deposit(payTxn: gtxn.PaymentTxn): void {
+    txn GroupIndex
+    intc_1 // 1
+    -
+    dup
+    gtxns TypeEnum
+    intc_1 // pay
+    ==
+    assert // transaction type is pay
+    // smart_contracts/yield_aggregator/contract.algo.ts:60
+    // assert(payTxn.receiver === Global.currentApplicationAddress, 'Payment must be to app')
+    dup
+    gtxns Receiver
+    global CurrentApplicationAddress
+    ==
+    assert // Payment must be to app
+    // smart_contracts/yield_aggregator/contract.algo.ts:61
+    // assert(payTxn.amount >= this.minStake.value, 'Below minimum stake')
+    gtxns Amount
+    dup
+    intc_0 // 0
+    // smart_contracts/yield_aggregator/contract.algo.ts:31
+    // minStake = GlobalState<uint64>({ initialValue: Uint64(1_000_000) })
+    bytec 5 // "minStake"
+    // smart_contracts/yield_aggregator/contract.algo.ts:61
+    // assert(payTxn.amount >= this.minStake.value, 'Below minimum stake')
+    app_global_get_ex
+    assert // check GlobalState exists
+    >=
+    assert // Below minimum stake
+    // smart_contracts/yield_aggregator/contract.algo.ts:33
+    // stakes = BoxMap<Account, StakeInfo>({ keyPrefix: 'stakes' })
+    bytec_0 // "stakes"
+    // smart_contracts/yield_aggregator/contract.algo.ts:63
+    // const stakeBox = this.stakes(Txn.sender)
+    txn Sender
+    // smart_contracts/yield_aggregator/contract.algo.ts:33
+    // stakes = BoxMap<Account, StakeInfo>({ keyPrefix: 'stakes' })
+    concat
+    dup
+    // smart_contracts/yield_aggregator/contract.algo.ts:65
+    // if (stakeBox.exists) {
+    box_len
+    bury 1
+    bz deposit_else_body@5
+    // smart_contracts/yield_aggregator/contract.algo.ts:66
+    // const stake = clone(stakeBox.value)
+    dup
+    box_get
+    assert // Box must have value
+    // smart_contracts/yield_aggregator/contract.algo.ts:68
+    // const pending: uint64 = this.calculatePending(stake.amount, stake.rewardDebt)
+    dup
+    intc_0 // 0
+    extract_uint64
+    dup
+    cover 2
+    bury 5
+    intc_2 // 8
+    extract_uint64
+    callsub calculatePending
+    dup
+    bury 5
+    // smart_contracts/yield_aggregator/contract.algo.ts:69
+    // if (pending > Uint64(0)) {
+    bz deposit_after_if_else@4
+    // smart_contracts/yield_aggregator/contract.algo.ts:70
+    // this.sendReward(pending)
+    dig 3
+    callsub sendReward
+
+deposit_after_if_else@4:
+    // smart_contracts/yield_aggregator/contract.algo.ts:73
+    // const newAmount: uint64 = stake.amount + payTxn.amount
+    dig 2
+    dig 2
+    +
+    // smart_contracts/yield_aggregator/contract.algo.ts:76
+    // rewardDebt: this.calculateDebt(newAmount),
+    dup
+    callsub calculateDebt
+    // smart_contracts/yield_aggregator/contract.algo.ts:74-77
+    // const updated: StakeInfo = {
+    //   amount: newAmount,
+    //   rewardDebt: this.calculateDebt(newAmount),
+    // }
+    swap
+    itob
+    swap
+    itob
+    concat
+    // smart_contracts/yield_aggregator/contract.algo.ts:78
+    // stakeBox.value = clone(updated)
+    dig 1
+    swap
+    box_put
+
+deposit_after_if_else@6:
+    // smart_contracts/yield_aggregator/contract.algo.ts:87
+    // this.totalStaked.value = this.totalStaked.value + payTxn.amount
+    intc_0 // 0
+    // smart_contracts/yield_aggregator/contract.algo.ts:27
+    // totalStaked = GlobalState<uint64>({ initialValue: Uint64(0) })
+    bytec_1 // "totalStaked"
+    // smart_contracts/yield_aggregator/contract.algo.ts:87
+    // this.totalStaked.value = this.totalStaked.value + payTxn.amount
+    app_global_get_ex
+    assert // check GlobalState exists
+    dig 2
+    +
+    // smart_contracts/yield_aggregator/contract.algo.ts:27
+    // totalStaked = GlobalState<uint64>({ initialValue: Uint64(0) })
+    bytec_1 // "totalStaked"
+    // smart_contracts/yield_aggregator/contract.algo.ts:87
+    // this.totalStaked.value = this.totalStaked.value + payTxn.amount
+    swap
+    app_global_put
+    // smart_contracts/yield_aggregator/contract.algo.ts:59
+    // public deposit(payTxn: gtxn.PaymentTxn): void {
+    intc_1 // 1
+    return
+
+deposit_else_body@5:
+    // smart_contracts/yield_aggregator/contract.algo.ts:82
+    // rewardDebt: this.calculateDebt(payTxn.amount),
+    dig 1
+    dup
+    callsub calculateDebt
+    // smart_contracts/yield_aggregator/contract.algo.ts:80-83
+    // const newStake: StakeInfo = {
+    //   amount: payTxn.amount,
+    //   rewardDebt: this.calculateDebt(payTxn.amount),
+    // }
+    swap
+    itob
+    swap
+    itob
+    concat
+    // smart_contracts/yield_aggregator/contract.algo.ts:84
+    // stakeBox.value = clone(newStake)
+    dig 1
+    swap
+    box_put
+    b deposit_after_if_else@6
+
+
+// smart_contracts/yield_aggregator/contract.algo.ts::YieldAggregator.withdraw[routing]() -> void:
+withdraw:
+    // smart_contracts/yield_aggregator/contract.algo.ts:90
+    // public withdraw(amount: uint64): void {
+    txna ApplicationArgs 1
+    dup
+    len
+    intc_2 // 8
+    ==
+    assert // invalid number of bytes for arc4.uint64
+    btoi
+    dup
+    // smart_contracts/yield_aggregator/contract.algo.ts:33
+    // stakes = BoxMap<Account, StakeInfo>({ keyPrefix: 'stakes' })
+    bytec_0 // "stakes"
+    // smart_contracts/yield_aggregator/contract.algo.ts:91
+    // assert(this.stakes(Txn.sender).exists, 'No stake found')
+    txn Sender
+    // smart_contracts/yield_aggregator/contract.algo.ts:33
+    // stakes = BoxMap<Account, StakeInfo>({ keyPrefix: 'stakes' })
+    concat
+    // smart_contracts/yield_aggregator/contract.algo.ts:91
+    // assert(this.stakes(Txn.sender).exists, 'No stake found')
+    box_len
+    bury 1
+    assert // No stake found
+    // smart_contracts/yield_aggregator/contract.algo.ts:33
+    // stakes = BoxMap<Account, StakeInfo>({ keyPrefix: 'stakes' })
+    bytec_0 // "stakes"
+    // smart_contracts/yield_aggregator/contract.algo.ts:92
+    // const stake = clone(this.stakes(Txn.sender).value)
+    txn Sender
+    // smart_contracts/yield_aggregator/contract.algo.ts:33
+    // stakes = BoxMap<Account, StakeInfo>({ keyPrefix: 'stakes' })
+    concat
+    // smart_contracts/yield_aggregator/contract.algo.ts:92
+    // const stake = clone(this.stakes(Txn.sender).value)
+    box_get
+    assert // Box must have value
+    // smart_contracts/yield_aggregator/contract.algo.ts:93
+    // assert(stake.amount >= amount, 'Insufficient stake')
+    dup
+    intc_0 // 0
+    extract_uint64
+    dup
+    cover 3
+    dup
+    uncover 3
+    >=
+    assert // Insufficient stake
+    // smart_contracts/yield_aggregator/contract.algo.ts:96
+    // const pending: uint64 = this.calculatePending(stake.amount, stake.rewardDebt)
+    swap
+    intc_2 // 8
+    extract_uint64
+    callsub calculatePending
+    dup
+    // smart_contracts/yield_aggregator/contract.algo.ts:97
+    // if (pending > Uint64(0)) {
+    bz withdraw_after_if_else@3
+    // smart_contracts/yield_aggregator/contract.algo.ts:98
+    // this.sendReward(pending)
+    dup
+    callsub sendReward
+
+withdraw_after_if_else@3:
+    // smart_contracts/yield_aggregator/contract.algo.ts:102
+    // const newAmount: uint64 = stake.amount - amount
+    dig 1
+    dig 3
+    dup
+    cover 2
+    -
+    // smart_contracts/yield_aggregator/contract.algo.ts:105
+    // rewardDebt: this.calculateDebt(newAmount),
+    dup
+    callsub calculateDebt
+    // smart_contracts/yield_aggregator/contract.algo.ts:103-106
+    // const updated: StakeInfo = {
+    //   amount: newAmount,
+    //   rewardDebt: this.calculateDebt(newAmount),
+    // }
+    swap
+    itob
+    swap
+    itob
+    concat
+    // smart_contracts/yield_aggregator/contract.algo.ts:33
+    // stakes = BoxMap<Account, StakeInfo>({ keyPrefix: 'stakes' })
+    bytec_0 // "stakes"
+    // smart_contracts/yield_aggregator/contract.algo.ts:107
+    // this.stakes(Txn.sender).value = clone(updated)
+    txn Sender
+    // smart_contracts/yield_aggregator/contract.algo.ts:33
+    // stakes = BoxMap<Account, StakeInfo>({ keyPrefix: 'stakes' })
+    concat
+    // smart_contracts/yield_aggregator/contract.algo.ts:107
+    // this.stakes(Txn.sender).value = clone(updated)
+    swap
+    box_put
+    // smart_contracts/yield_aggregator/contract.algo.ts:109
+    // this.totalStaked.value = this.totalStaked.value - amount
+    intc_0 // 0
+    // smart_contracts/yield_aggregator/contract.algo.ts:27
+    // totalStaked = GlobalState<uint64>({ initialValue: Uint64(0) })
+    bytec_1 // "totalStaked"
+    // smart_contracts/yield_aggregator/contract.algo.ts:109
+    // this.totalStaked.value = this.totalStaked.value - amount
+    app_global_get_ex
+    assert // check GlobalState exists
+    dig 1
+    -
+    // smart_contracts/yield_aggregator/contract.algo.ts:27
+    // totalStaked = GlobalState<uint64>({ initialValue: Uint64(0) })
+    bytec_1 // "totalStaked"
+    // smart_contracts/yield_aggregator/contract.algo.ts:109
+    // this.totalStaked.value = this.totalStaked.value - amount
+    swap
+    app_global_put
+    // smart_contracts/yield_aggregator/contract.algo.ts:112-118
+    // itxn
+    //   .payment({
+    //     receiver: Txn.sender,
+    //     amount: amount,
+    //     fee: Uint64(0),
+    //   })
+    //   .submit()
+    itxn_begin
+    // smart_contracts/yield_aggregator/contract.algo.ts:114
+    // receiver: Txn.sender,
+    txn Sender
+    itxn_field Receiver
+    itxn_field Amount
+    // smart_contracts/yield_aggregator/contract.algo.ts:112-117
+    // itxn
+    //   .payment({
+    //     receiver: Txn.sender,
+    //     amount: amount,
+    //     fee: Uint64(0),
+    //   })
+    intc_1 // 1
+    itxn_field TypeEnum
+    // smart_contracts/yield_aggregator/contract.algo.ts:116
+    // fee: Uint64(0),
+    intc_0 // 0
+    itxn_field Fee
+    // smart_contracts/yield_aggregator/contract.algo.ts:112-118
+    // itxn
+    //   .payment({
+    //     receiver: Txn.sender,
+    //     amount: amount,
+    //     fee: Uint64(0),
+    //   })
+    //   .submit()
+    itxn_submit
+    // smart_contracts/yield_aggregator/contract.algo.ts:90
+    // public withdraw(amount: uint64): void {
+    intc_1 // 1
+    return
+
+
+// smart_contracts/yield_aggregator/contract.algo.ts::YieldAggregator.claimRewards[routing]() -> void:
+claimRewards:
+    // smart_contracts/yield_aggregator/contract.algo.ts:33
+    // stakes = BoxMap<Account, StakeInfo>({ keyPrefix: 'stakes' })
+    bytec_0 // "stakes"
+    // smart_contracts/yield_aggregator/contract.algo.ts:122
+    // assert(this.stakes(Txn.sender).exists, 'No stake found')
+    txn Sender
+    // smart_contracts/yield_aggregator/contract.algo.ts:33
+    // stakes = BoxMap<Account, StakeInfo>({ keyPrefix: 'stakes' })
+    concat
+    // smart_contracts/yield_aggregator/contract.algo.ts:122
+    // assert(this.stakes(Txn.sender).exists, 'No stake found')
+    box_len
+    bury 1
+    assert // No stake found
+    // smart_contracts/yield_aggregator/contract.algo.ts:33
+    // stakes = BoxMap<Account, StakeInfo>({ keyPrefix: 'stakes' })
+    bytec_0 // "stakes"
+    // smart_contracts/yield_aggregator/contract.algo.ts:123
+    // const stake = clone(this.stakes(Txn.sender).value)
+    txn Sender
+    // smart_contracts/yield_aggregator/contract.algo.ts:33
+    // stakes = BoxMap<Account, StakeInfo>({ keyPrefix: 'stakes' })
+    concat
+    // smart_contracts/yield_aggregator/contract.algo.ts:123
+    // const stake = clone(this.stakes(Txn.sender).value)
+    box_get
+    assert // Box must have value
+    // smart_contracts/yield_aggregator/contract.algo.ts:125
+    // const pending: uint64 = this.calculatePending(stake.amount, stake.rewardDebt)
+    dup
+    intc_0 // 0
+    extract_uint64
+    swap
+    intc_2 // 8
+    extract_uint64
+    dig 1
+    swap
+    callsub calculatePending
+    // smart_contracts/yield_aggregator/contract.algo.ts:126
+    // assert(pending > Uint64(0), 'No rewards to claim')
+    dup
+    assert // No rewards to claim
+    // smart_contracts/yield_aggregator/contract.algo.ts:128
+    // this.sendReward(pending)
+    callsub sendReward
+    // smart_contracts/yield_aggregator/contract.algo.ts:133
+    // rewardDebt: this.calculateDebt(stake.amount),
+    dup
+    callsub calculateDebt
+    // smart_contracts/yield_aggregator/contract.algo.ts:131-134
+    // const updated: StakeInfo = {
+    //   amount: stake.amount,
+    //   rewardDebt: this.calculateDebt(stake.amount),
+    // }
+    swap
+    itob
+    swap
+    itob
+    concat
+    // smart_contracts/yield_aggregator/contract.algo.ts:33
+    // stakes = BoxMap<Account, StakeInfo>({ keyPrefix: 'stakes' })
+    bytec_0 // "stakes"
+    // smart_contracts/yield_aggregator/contract.algo.ts:135
+    // this.stakes(Txn.sender).value = clone(updated)
+    txn Sender
+    // smart_contracts/yield_aggregator/contract.algo.ts:33
+    // stakes = BoxMap<Account, StakeInfo>({ keyPrefix: 'stakes' })
+    concat
+    // smart_contracts/yield_aggregator/contract.algo.ts:135
+    // this.stakes(Txn.sender).value = clone(updated)
+    swap
+    box_put
+    // smart_contracts/yield_aggregator/contract.algo.ts:121
+    // public claimRewards(): void {
+    intc_1 // 1
+    return
+
+
+// smart_contracts/yield_aggregator/contract.algo.ts::YieldAggregator.addRewards[routing]() -> void:
+addRewards:
+    // smart_contracts/yield_aggregator/contract.algo.ts:138
+    // public addRewards(payTxn: gtxn.PaymentTxn): void {
+    txn GroupIndex
+    intc_1 // 1
+    -
+    dup
+    gtxns TypeEnum
+    intc_1 // pay
+    ==
+    assert // transaction type is pay
+    // smart_contracts/yield_aggregator/contract.algo.ts:139
+    // assert(Txn.sender.bytes === this.admin.value, 'Only admin can add rewards')
+    txn Sender
+    intc_0 // 0
+    // smart_contracts/yield_aggregator/contract.algo.ts:30
+    // admin = GlobalState<bytes>()
+    bytec 6 // "admin"
+    // smart_contracts/yield_aggregator/contract.algo.ts:139
+    // assert(Txn.sender.bytes === this.admin.value, 'Only admin can add rewards')
+    app_global_get_ex
+    assert // check GlobalState exists
+    ==
+    assert // Only admin can add rewards
+    // smart_contracts/yield_aggregator/contract.algo.ts:140
+    // assert(payTxn.receiver === Global.currentApplicationAddress, 'Payment must be to app')
+    dup
+    gtxns Receiver
+    global CurrentApplicationAddress
+    ==
+    assert // Payment must be to app
+    // smart_contracts/yield_aggregator/contract.algo.ts:141
+    // assert(this.totalStaked.value > Uint64(0), 'No stakers yet')
+    intc_0 // 0
+    // smart_contracts/yield_aggregator/contract.algo.ts:27
+    // totalStaked = GlobalState<uint64>({ initialValue: Uint64(0) })
+    bytec_1 // "totalStaked"
+    // smart_contracts/yield_aggregator/contract.algo.ts:141
+    // assert(this.totalStaked.value > Uint64(0), 'No stakers yet')
+    app_global_get_ex
+    assert // check GlobalState exists
+    dup
+    assert // No stakers yet
+    // smart_contracts/yield_aggregator/contract.algo.ts:143
+    // const rewardIncrement: uint64 = (payTxn.amount * SCALE) / this.totalStaked.value
+    swap
+    gtxns Amount
+    dup
+    intc_3 // 1000000
+    *
+    uncover 2
+    /
+    // smart_contracts/yield_aggregator/contract.algo.ts:144
+    // this.rewardPerShare.value = this.rewardPerShare.value + rewardIncrement
+    intc_0 // 0
+    // smart_contracts/yield_aggregator/contract.algo.ts:28
+    // rewardPerShare = GlobalState<uint64>({ initialValue: Uint64(0) })
+    bytec_2 // "rewardPerShare"
+    // smart_contracts/yield_aggregator/contract.algo.ts:144
+    // this.rewardPerShare.value = this.rewardPerShare.value + rewardIncrement
+    app_global_get_ex
+    assert // check GlobalState exists
+    +
+    // smart_contracts/yield_aggregator/contract.algo.ts:28
+    // rewardPerShare = GlobalState<uint64>({ initialValue: Uint64(0) })
+    bytec_2 // "rewardPerShare"
+    // smart_contracts/yield_aggregator/contract.algo.ts:144
+    // this.rewardPerShare.value = this.rewardPerShare.value + rewardIncrement
+    swap
+    app_global_put
+    // smart_contracts/yield_aggregator/contract.algo.ts:145
+    // this.totalRewards.value = this.totalRewards.value + payTxn.amount
+    intc_0 // 0
+    // smart_contracts/yield_aggregator/contract.algo.ts:29
+    // totalRewards = GlobalState<uint64>({ initialValue: Uint64(0) })
+    bytec_3 // "totalRewards"
+    // smart_contracts/yield_aggregator/contract.algo.ts:145
+    // this.totalRewards.value = this.totalRewards.value + payTxn.amount
+    app_global_get_ex
+    assert // check GlobalState exists
+    +
+    // smart_contracts/yield_aggregator/contract.algo.ts:29
+    // totalRewards = GlobalState<uint64>({ initialValue: Uint64(0) })
+    bytec_3 // "totalRewards"
+    // smart_contracts/yield_aggregator/contract.algo.ts:145
+    // this.totalRewards.value = this.totalRewards.value + payTxn.amount
+    swap
+    app_global_put
+    // smart_contracts/yield_aggregator/contract.algo.ts:138
+    // public addRewards(payTxn: gtxn.PaymentTxn): void {
+    intc_1 // 1
+    return
+
+
+// smart_contracts/yield_aggregator/contract.algo.ts::YieldAggregator.getStakeInfo[routing]() -> void:
+getStakeInfo:
+    // smart_contracts/yield_aggregator/contract.algo.ts:148-149
+    // @readonly
+    // public getStakeInfo(account: Account): StakeInfo {
+    txna ApplicationArgs 1
+    dup
+    len
+    pushint 32 // 32
+    ==
+    assert // invalid number of bytes for arc4.static_array<arc4.uint8, 32>
+    // smart_contracts/yield_aggregator/contract.algo.ts:33
+    // stakes = BoxMap<Account, StakeInfo>({ keyPrefix: 'stakes' })
+    bytec_0 // "stakes"
+    swap
+    concat
+    // smart_contracts/yield_aggregator/contract.algo.ts:150
+    // assert(this.stakes(account).exists, 'No stake found')
+    dup
+    box_len
+    bury 1
+    assert // No stake found
+    // smart_contracts/yield_aggregator/contract.algo.ts:151
+    // return clone(this.stakes(account).value)
+    box_get
+    pop
+    // smart_contracts/yield_aggregator/contract.algo.ts:148-149
+    // @readonly
+    // public getStakeInfo(account: Account): StakeInfo {
+    bytec 4 // 0x151f7c75
+    swap
+    concat
+    log
+    intc_1 // 1
+    return
+
+
+// smart_contracts/yield_aggregator/contract.algo.ts::YieldAggregator.getPendingRewards[routing]() -> void:
+getPendingRewards:
+    // smart_contracts/yield_aggregator/contract.algo.ts:154-155
+    // @readonly
+    // public getPendingRewards(account: Account): uint64 {
+    txna ApplicationArgs 1
+    dup
+    len
+    pushint 32 // 32
+    ==
+    assert // invalid number of bytes for arc4.static_array<arc4.uint8, 32>
+    // smart_contracts/yield_aggregator/contract.algo.ts:33
+    // stakes = BoxMap<Account, StakeInfo>({ keyPrefix: 'stakes' })
+    bytec_0 // "stakes"
+    swap
+    concat
+    dup
+    // smart_contracts/yield_aggregator/contract.algo.ts:157
+    // if (!stakeBox.exists) {
+    box_len
+    bury 1
+    bnz getPendingRewards_after_if_else@3
+    // smart_contracts/yield_aggregator/contract.algo.ts:158
+    // return Uint64(0)
+    intc_0 // 0
+
+getPendingRewards_after_inlined_smart_contracts/yield_aggregator/contract.algo.ts::YieldAggregator.getPendingRewards@4:
+    // smart_contracts/yield_aggregator/contract.algo.ts:154-155
+    // @readonly
+    // public getPendingRewards(account: Account): uint64 {
+    itob
+    bytec 4 // 0x151f7c75
+    swap
+    concat
+    log
+    intc_1 // 1
+    return
+
+getPendingRewards_after_if_else@3:
+    // smart_contracts/yield_aggregator/contract.algo.ts:160
+    // const stake = clone(stakeBox.value)
+    dup
+    box_get
+    assert // Box must have value
+    // smart_contracts/yield_aggregator/contract.algo.ts:161
+    // return this.calculatePending(stake.amount, stake.rewardDebt)
+    dup
+    intc_0 // 0
+    extract_uint64
+    swap
+    intc_2 // 8
+    extract_uint64
+    callsub calculatePending
+    // smart_contracts/yield_aggregator/contract.algo.ts:154-155
+    // @readonly
+    // public getPendingRewards(account: Account): uint64 {
+    b getPendingRewards_after_inlined_smart_contracts/yield_aggregator/contract.algo.ts::YieldAggregator.getPendingRewards@4
+
+
+// smart_contracts/yield_aggregator/contract.algo.ts::YieldAggregator.getPoolInfo[routing]() -> void:
+getPoolInfo:
+    // smart_contracts/yield_aggregator/contract.algo.ts:167
+    // totalStaked: this.totalStaked.value,
+    intc_0 // 0
+    // smart_contracts/yield_aggregator/contract.algo.ts:27
+    // totalStaked = GlobalState<uint64>({ initialValue: Uint64(0) })
+    bytec_1 // "totalStaked"
+    // smart_contracts/yield_aggregator/contract.algo.ts:167
+    // totalStaked: this.totalStaked.value,
+    app_global_get_ex
+    assert // check GlobalState exists
+    // smart_contracts/yield_aggregator/contract.algo.ts:168
+    // rewardPerShare: this.rewardPerShare.value,
+    intc_0 // 0
+    // smart_contracts/yield_aggregator/contract.algo.ts:28
+    // rewardPerShare = GlobalState<uint64>({ initialValue: Uint64(0) })
+    bytec_2 // "rewardPerShare"
+    // smart_contracts/yield_aggregator/contract.algo.ts:168
+    // rewardPerShare: this.rewardPerShare.value,
+    app_global_get_ex
+    assert // check GlobalState exists
+    // smart_contracts/yield_aggregator/contract.algo.ts:169
+    // totalRewards: this.totalRewards.value,
+    intc_0 // 0
+    // smart_contracts/yield_aggregator/contract.algo.ts:29
+    // totalRewards = GlobalState<uint64>({ initialValue: Uint64(0) })
+    bytec_3 // "totalRewards"
+    // smart_contracts/yield_aggregator/contract.algo.ts:169
+    // totalRewards: this.totalRewards.value,
+    app_global_get_ex
+    assert // check GlobalState exists
+    // smart_contracts/yield_aggregator/contract.algo.ts:166-170
+    // return {
+    //   totalStaked: this.totalStaked.value,
+    //   rewardPerShare: this.rewardPerShare.value,
+    //   totalRewards: this.totalRewards.value,
+    // }
+    uncover 2
+    itob
+    uncover 2
+    itob
+    concat
+    swap
+    itob
+    concat
+    // smart_contracts/yield_aggregator/contract.algo.ts:164-165
+    // @readonly
+    // public getPoolInfo(): PoolInfo {
+    bytec 4 // 0x151f7c75
+    swap
+    concat
+    log
+    intc_1 // 1
+    return
+
+
+// smart_contracts/yield_aggregator/contract.algo.ts::YieldAggregator.calculatePending(stakeAmount: uint64, rewardDebt: uint64) -> uint64:
+calculatePending:
+    // smart_contracts/yield_aggregator/contract.algo.ts:40
+    // private calculatePending(stakeAmount: uint64, rewardDebt: uint64): uint64 {
+    proto 2 1
+    // smart_contracts/yield_aggregator/contract.algo.ts:41
+    // const earned: uint64 = (stakeAmount * this.rewardPerShare.value) / SCALE
+    intc_0 // 0
+    // smart_contracts/yield_aggregator/contract.algo.ts:28
+    // rewardPerShare = GlobalState<uint64>({ initialValue: Uint64(0) })
+    bytec_2 // "rewardPerShare"
+    // smart_contracts/yield_aggregator/contract.algo.ts:41
+    // const earned: uint64 = (stakeAmount * this.rewardPerShare.value) / SCALE
+    app_global_get_ex
+    assert // check GlobalState exists
+    frame_dig -2
+    *
+    intc_3 // 1000000
+    /
+    // smart_contracts/yield_aggregator/contract.algo.ts:42
+    // return earned - rewardDebt
+    frame_dig -1
+    -
+    retsub
+
+
+// smart_contracts/yield_aggregator/contract.algo.ts::YieldAggregator.calculateDebt(stakeAmount: uint64) -> uint64:
+calculateDebt:
+    // smart_contracts/yield_aggregator/contract.algo.ts:45
+    // private calculateDebt(stakeAmount: uint64): uint64 {
+    proto 1 1
+    // smart_contracts/yield_aggregator/contract.algo.ts:46
+    // return (stakeAmount * this.rewardPerShare.value) / SCALE
+    intc_0 // 0
+    // smart_contracts/yield_aggregator/contract.algo.ts:28
+    // rewardPerShare = GlobalState<uint64>({ initialValue: Uint64(0) })
+    bytec_2 // "rewardPerShare"
+    // smart_contracts/yield_aggregator/contract.algo.ts:46
+    // return (stakeAmount * this.rewardPerShare.value) / SCALE
+    app_global_get_ex
+    assert // check GlobalState exists
+    frame_dig -1
+    *
+    intc_3 // 1000000
+    /
+    retsub
+
+
+// smart_contracts/yield_aggregator/contract.algo.ts::YieldAggregator.sendReward(pending: uint64) -> void:
+sendReward:
+    // smart_contracts/yield_aggregator/contract.algo.ts:49
+    // private sendReward(pending: uint64): void {
+    proto 1 0
+    // smart_contracts/yield_aggregator/contract.algo.ts:50-56
+    // itxn
+    //   .payment({
+    //     receiver: Txn.sender,
+    //     amount: pending,
+    //     fee: Uint64(0),
+    //   })
+    //   .submit()
+    itxn_begin
+    // smart_contracts/yield_aggregator/contract.algo.ts:52
+    // receiver: Txn.sender,
+    txn Sender
+    frame_dig -1
+    itxn_field Amount
+    itxn_field Receiver
+    // smart_contracts/yield_aggregator/contract.algo.ts:50-55
+    // itxn
+    //   .payment({
+    //     receiver: Txn.sender,
+    //     amount: pending,
+    //     fee: Uint64(0),
+    //   })
+    intc_1 // 1
+    itxn_field TypeEnum
+    // smart_contracts/yield_aggregator/contract.algo.ts:54
+    // fee: Uint64(0),
+    intc_0 // 0
+    itxn_field Fee
+    // smart_contracts/yield_aggregator/contract.algo.ts:50-56
+    // itxn
+    //   .payment({
+    //     receiver: Txn.sender,
+    //     amount: pending,
+    //     fee: Uint64(0),
+    //   })
+    //   .submit()
+    itxn_submit
+    retsub
